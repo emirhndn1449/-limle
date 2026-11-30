@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>İlimle</title>
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#1f2a24;--muted:#6b7468;--accent:#1f6b4f;--accent-ink:#fff;--line:#e3dccb;--warn:#b5532a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--card:#17221c;--ink:#e9efe9;--muted:#93a198;--accent:#4fb88c;--accent-ink:#06130d;--line:#27372e;--warn:#e08a5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1713;--card:#17221c;--ink:#e9efe9;--muted:#93a198;--accent:#4fb88c;--accent-ink:#06130d;--line:#27372e;--warn:#e08a5c;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:28px 18px 40px;text-align:center}
+h1{font-size:1.6rem;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 22px;font-family:system-ui,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 18px;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.cat{font:600 .75rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.topic{font-size:1.7rem;line-height:1.25;margin:0}
+.hint{color:var(--muted);font:.95rem/1.4 system-ui,sans-serif;margin:0}
+.timer{font:700 4rem/1 system-ui,sans-serif;margin:22px 0 4px;font-variant-numeric:tabular-nums}
+.phase{font:600 .9rem system-ui,sans-serif;color:var(--muted);min-height:1.3em}
+.phase.speak{color:var(--warn)}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:12px 0 22px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:600 1rem system-ui,sans-serif;border-radius:12px;border:1px solid var(--line);padding:13px 20px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.opts{margin:18px 0 6px;font:.9rem system-ui,sans-serif;color:var(--muted);display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+footer{margin-top:28px;color:var(--muted);font:.8rem system-ui,sans-serif}
+.topic.spin{opacity:.75}
+.topic.landed,.cat.landed{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.92);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.topic.landed,.cat.landed{animation:none}}
+.about{margin-top:34px;padding-top:24px;border-top:1px solid var(--line);text-align:left;font-family:system-ui,sans-serif}
+.about h2{font-size:1.1rem;margin:0 0 8px}
+.about p{color:var(--muted);font-size:.95rem;line-height:1.6;margin:0 0 14px}
+.steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 14px 52px;position:relative;font-size:.95rem;line-height:1.5}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.steps b{display:block;margin-bottom:2px}
+.steps span{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>İlimle</h1>
+  <p class="sub">Rastgele konu seç, 15 dakika araştır, 1 dakikada anlat.</p>
+
+  <div class="card">
+    <div class="cat" id="cat">Hazır mısın?</div>
+    <p class="topic" id="topic">Konu seçmek için butona bas</p>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div class="timer" id="time">00:00</div>
+  <div class="phase" id="phase"></div>
+  <div class="bar"><i id="fill"></i></div>
+
+  <div class="btns">
+    <button class="primary" id="pick">Konu Seç</button>
+    <button id="skip" disabled>Konuşmaya Geç</button>
+  </div>
+
+  <div class="opts">
+    <label for="prep">Araştırma süresi:</label>
+    <select id="prep">
+      <option value="600">10 dakika</option>
+      <option value="900" selected>15 dakika</option>
+      <option value="1200">20 dakika</option>
+      <option value="1800">30 dakika</option>
+    </select>
+    <label for="cats">Kategori:</label>
+    <select id="cats"></select>
+  </div>
+
+  <section class="about">
+    <h2>İlimle nedir?</h2>
+    <p>İlimle, araştırma ve ifade becerisini birlikte geliştirmek için tasarlanmış İslami bir konuşma uygulamasıdır. Rastgele bir konu belirlenir, kaynaklardan araştırılır ve kısa bir konuşmayla anlatılır.</p>
+    <ol class="steps">
+      <li><b>Konu seç</b><span>Tarih, bilim, Kur’an, hadis, fıkıh ve düşünce kategorilerinden rastgele bir konu çıkar.</span></li>
+      <li><b>Araştır</b><span>Belirlediğin süre boyunca (varsayılan 15 dakika) ayet, hadis ve güvenilir kaynaklardan notlar al.</span></li>
+      <li><b>1 dakikada anlat</b><span>Süre dolunca 60 saniyelik konuşma başlar. Öğrendiklerini kısa ve net aktarmaya çalış.</span></li>
+    </ol>
+    <p>Amaç, bilgiyi sadece okumak değil; düzenleyip anlatabilmektir.</p>
+  </section>
+  <footer>İlimle</footer>
+</main>
+
+<script>
+var T=[
+["Tarih","Hz. Peygamber’in Medine’de kurduğu düzen","Medine Vesikası neydi? Farklı topluluklarla ilişkiler nasıl düzenlendi?"],
+["Tarih","Endülüs’te ilim ve medeniyet","Hangi alimler yetişti? Kütüphaneler ve tercüme hareketi nasıl gelişti?"],
+["Tarih","İslam’da ilk hastaneler (bimarhaneler)","Nasıl işliyordu? Hangi hekimler öne çıktı?"],
+["Tarih","Beytülhikme ve tercüme hareketi","Hangi alanlarda çalışıldı? İslam dünyası bilime ne kattı?"],
+["Tarih","Osmanlı’da vakıf sistemi","Vakıflar toplumun hangi ihtiyaçlarını karşıladı?"],
+["Tarih","Hz. Ömer dönemi adalet uygulamaları","Hangi kararlar ve örnek olaylar öne çıkar?"],
+["Bilim","İbn’ül-Heysem ve optik biliminin doğuşu","Deney yöntemini nasıl kullandı? Kitabü’l-Menâzır neyi değiştirdi?"],
+["Bilim","Harezmî ve cebirin kökeni","Cebir kelimesi nereden geldi? Algoritma ile bağı nedir?"],
+["Bilim","Câbir bin Hayyân ve kimya geleneği","Hangi yöntemler geliştirildi? Gerçek katkı ile efsaneyi ayır."],
+["Bilim","İbn Sînâ’nın tıp kitabı (el-Kânûn)","Avrupa’da kaç yüzyıl okutuldu? İçinde hangi yöntemler vardı?"],
+["Bilim","Mimar Sinan ve deprem dayanımlı yapılar","Kullandığı yapı teknikleri nelerdi? Süleymaniye’nin yapısal çözümleri?"],
+["Bilim","Nasîrüddin Tûsî ve Meragha Rasathanesi","Astronomiye katkıları ve Kopernik’e etkisi tartışması nedir?"],
+["Kur’an","Kur’an’da kâinat ayetleri","Hangi ayetler gökyüzü, deniz, canlılar hakkında düşündürür? Tefsirler ne diyor?"],
+["Kur’an","Kur’an’da zaman ve ömür kavramı","Asr suresi, ecel ve vakit ayetleri birlikte ne anlatıyor?"],
+["Kur’an","Kur’an’da adalet","Adalet ayetleri hangi konularda geçiyor? Dönemin düzenine etkisi?"],
+["Kur’an","Kur’an’ın indirilişi ve toplanması","Vahiy, kâtipler, Hz. Ebubekir ve Hz. Osman dönemi mushaf çalışmaları."],
+["Kur’an","Kur’an’da sabır kavramı","Sabır kelimesinin geçtiği ayetleri tasnif et."],
+["Hadis","Hadis ilminin doğuşu ve isnad sistemi","Senet sistemi nasıl işler? Ravi tenkidi nasıl yapıldı?"],
+["Hadis","Kütüb-i Sitte ve müellifleri","Buhârî ve Müslim’in kitabı yazma yöntemleri neydi?"],
+["Hadis","Efendimiz’in (s.a.v.) komşuluk ve toplum hayatı","Komşuluk hadisleri ve uygulamaları."],
+["Hadis","Hadislerde ilim öğrenmenin fazileti","İlim talebi hakkında rivayetleri ve sahabe örneklerini araştır."],
+["Fıkıh ve Ahlak","Dört mezhebin ortaya çıkışı","İmamlar kimdi? Metot farkları nelerdir?"],
+["Fıkıh ve Ahlak","İslam’da helal kazanç ve ticaret ahlakı","Faiz, gabin, dürüstlük konularında temel ilkeler."],
+["Fıkıh ve Ahlak","İslam’da çevre ve hayvan hakları","Ayet, hadis ve tarihten örnekler."],
+["Fıkıh ve Ahlak","İslam ve kadın: tarih boyunca ilim hayatı","Hz. Âişe, Fâtıma el-Fihrî ve ilim yapan kadınlar."],
+["Düşünce","İmam Gazâlî’nin şüphe yolculuğu","El-Munkız mine’d-Dalâl’de ne anlatılır? Neyi arıyordu?"],
+["Düşünce","İbn Haldun ve toplumların yükseliş-çöküş teorisi","Asabiyet kavramı nedir? Günümüze yansımaları?"],
+["Düşünce","Mevlânâ ve Mesnevî’de tefekkür","Hikâyeler hangi mesajları taşıyor? Hangi sembollerle anlatıyor?"],
+["Düşünce","Said Nursî ve Risale-i Nur’un yaklaşımı","Hangi sorulara cevap arıyordu? Dönemin şartları neydi?"],
+["Düşünce","İslam felsefesinde akıl ve vahiy ilişkisi","Kindî, Fârâbî, İbn Rüşd ve Gazâlî tartışmasını karşılaştır."],
+["Düşünce","Müslüman dünyada bilim-din tartışması","Bugünkü yaklaşımlar ve tarihsel örnekler."]
+];
+
+var $=function(i){return document.getElementById(i)};
+var catSel=$("cats"),cats=["Tümü"];
+T.forEach(function(t){if(cats.indexOf(t[0])<0)cats.push(t[0])});
+cats.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;catSel.appendChild(o)});
+
+var timer=null,phase="idle",left=0,total=0,last=-1,ctx=null,spinning=false,pend=null;
+function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){}return ctx}
+function tone(f,t0,d,type,vol){var c=ac();if(!c)return;try{var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(t0||0);o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function beep(f,d){tone(f,0,d,"sine",.15)}
+function tick(i){tone(480+(i%5)*70,0,.05,"square",.05)}
+function sweep(dur){var c=ac();if(!c)return;try{var o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type="sawtooth";o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(520,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+function sfxLand(){[523,659,784,1047].forEach(function(f,i){tone(f,i*.09,.35,"triangle",.14)})}
+function sfxStart(){tone(440,0,.18,"sine",.15);tone(660,.16,.3,"sine",.15)}
+function sfxSpeak(){tone(660,0,.15,"triangle",.16);tone(880,.14,.15,"triangle",.16);tone(1175,.28,.4,"triangle",.16)}
+function sfxEnd(){[784,659,523,392].forEach(function(f,i){tone(f,i*.2,.6,"sine",.16)})}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+function render(){$("time").textContent=fmt(left);$("fill").style.width=(total?(100*(total-left)/total):0)+"%"}
+function stop(){clearInterval(timer);timer=null}
+function start(p,secs){
+  stop();phase=p;left=secs;total=secs;
+  if(p==="prep")sfxStart();else sfxSpeak();
+  $("phase").textContent=p==="prep"?"Araştırma süresi: kaynaklara bak, not al":"Konuşma zamanı! Başla";
+  $("phase").className="phase"+(p==="speak"?" speak":"");
+  $("skip").disabled=(p!=="prep");
+  render();
+  timer=setInterval(function(){
+    left--;render();
+    if(left>0&&left<=3)beep(660,.1);
+    if(left<=0){
+      stop();
+      if(p==="prep"){start("speak",60)}
+      else{sfxEnd();phase="done";$("phase").textContent="Süre doldu. Allah kabul etsin! Yeni konu için butona bas";$("phase").className="phase";$("pick").textContent="Yeni Konu"}
+    }
+  },1000);
+}
+function show(t,final){
+  $("cat").textContent=t[0];$("topic").textContent=t[1];$("hint").textContent=final?t[2]:"";
+  $("topic").className="topic"+(final?" landed":" spin");
+  $("cat").className="cat"+(final?" landed":"");
+}
+$("pick").onclick=function(){
+  if(spinning)return;
+  clearTimeout(pend);stop();phase="idle";left=0;total=0;render();
+  var pool=T.filter(function(t){return catSel.value==="Tümü"||t[0]===catSel.value});
+  var chosen;do{chosen=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&T.indexOf(chosen)===last);
+  last=T.indexOf(chosen);
+  spinning=true;$("pick").disabled=true;$("skip").disabled=true;
+  $("phase").textContent="Konu seçiliyor…";$("phase").className="phase";
+  var steps=22,i=0,prev=null;
+  sweep(3.2);
+  function step(){
+    if(i>=steps){
+      show(chosen,true);sfxLand();spinning=false;
+      $("phase").textContent="Konu belli oldu! Araştırma birazdan başlıyor";
+      $("pick").textContent="Başka Konu";
+      pend=setTimeout(function(){$("pick").disabled=false;start("prep",parseInt($("prep").value,10))},1300);
+      return;
+    }
+    var r;do{r=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&r===prev);
+    prev=r;show(r,false);tick(i);i++;
+    setTimeout(step,55+Math.pow(i/steps,2.2)*280);
+  }
+  step();
+};
+$("skip").onclick=function(){start("speak",60)};
+render();
+</script>
+</body>
+</html>
